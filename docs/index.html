@@ -3,17 +3,108 @@
 
 <head>
     <meta charset="utf-8">
-    <title>WiFi Check</title>
-    <meta name="description" content="A quick way to see all things WiFi on your Mac">
+    <title>WiFi Check — Wi-Fi networks your Mac remembers</title>
+    <meta name="description" content="See every Wi-Fi network your Mac has joined: SSID, security, channels, access points, and the Keychain password. Forget old networks. Requires macOS 26.">
     <meta name="author" content="Eric Wuehler">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta property="og:title" content="WiFi Check">
-    <meta property="og:description" content="A quick way to see all things WiFi on your Mac">
+    <link rel="canonical" href="https://wificheck.app/">
+    <meta property="og:title" content="WiFi Check — Wi-Fi networks your Mac remembers">
+    <meta property="og:description" content="See every Wi-Fi network your Mac has joined: SSID, security, channels, access points, and the Keychain password. Forget old networks. Requires macOS 26.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://wificheck.app/">
-    <meta property="og:image" content="https://wificheck.app/wificheck128.png">
+    <meta property="og:site_name" content="WiFi Check">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://wificheck.app/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="WiFi Check, a Mac app that lists known Wi-Fi networks">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="WiFi Check — Wi-Fi networks your Mac remembers">
+    <meta name="twitter:description" content="See every Wi-Fi network your Mac has joined: SSID, security, channels, access points, and the Keychain password. Forget old networks. Requires macOS 26.">
+    <meta name="twitter:image" content="https://wificheck.app/og.png">
+    <meta name="twitter:image:alt" content="WiFi Check, a Mac app that lists known Wi-Fi networks">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="wificheck128.png">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "SoftwareApplication",
+                "name": "WiFi Check",
+                "url": "https://wificheck.app/",
+                "image": "https://wificheck.app/og.png",
+                "description": "See every Wi-Fi network your Mac has joined: SSID, security, channels, access points, and the Keychain password. Forget old networks. Requires macOS 26.",
+                "operatingSystem": "macOS 26 or later",
+                "applicationCategory": "UtilitiesApplication",
+                "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "USD"
+                },
+                "downloadUrl": "https://github.com/ciretose-code/WiFiCheck/releases/latest",
+                "author": {
+                    "@type": "Organization",
+                    "name": "ciretose",
+                    "url": "https://ciretose.com"
+                }
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "Should I trust an app I download from the internet?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "You should be skeptical of anything you download from some relatively unknown location. The app has been notarized by Apple — which is not a guarantee that it is \"safe\", but it means at least Apple has run it through whatever \"app checker\" they have and didn't create any red flags. The source is available on GitHub if you'd like to inspect it yourself."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Yeah, I'm not giving some random app I download full disk access and elevated privileges.",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Smart! I wouldn't trust any app I just downloaded either. Hence, the option to \"try it out\" by copying the required file to a location the app can read from."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Woah! You also want a password to show me my Wi-Fi password?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Yes. However, if you want to find this information yourself, this can also be found by opening the Keychain Access app from your /Applications/Utilities folder, searching for your Wi-Fi network name, selecting the item in the list, clicking on the \"Show password\" checkbox... Anyway, this was more of convenience, and it uses the Apple supplied Keychain APIs, so up to you."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "What does \"Forget Network\" actually do? Will this delete my Wi-Fi?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "No. Forget removes the Wi-Fi entry from com.apple.wifi.known-networks.plist (via the privileged helper), from the preferred-network list, and from the saved AirPort keychain password. You will have to rejoin that Wi-Fi just like you did the first time. You can also remove old Wi-Fi connections outside the context of the app. If you go into your System Settings, select Wi-Fi, then scroll to the bottom and click Advanced... you'll see a list of \"Known Networks\". This should be the same list you see in the WiFi Check app."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "What exactly is the purpose of this app?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "It lists the Wi-Fi networks your Mac remembers and lets you remove the ones you no longer use. The data comes from /Library/Preferences/com.apple.wifi.known-networks.plist. I wrote it because I wanted to see what macOS stores in that file. That list turned out to be a useful way to clean up old networks."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "What version of macOS do I need?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "macOS 26 or later. Recent versions of macOS changed how this information is stored, and the app is written for that."
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+    </script>
 </head>
 
 <body>
@@ -23,15 +114,15 @@
 
     <main class="container">
         <header class="header">
-            <img src="wificheck512.png" alt="WiFi Check icon" width="96" height="96">
+            <img src="wificheck192.png" alt="WiFi Check icon" width="96" height="96">
             <h1>WiFi Check</h1>
-            <p class="subtitle">A quick way to see all things WiFi on your Mac</p>
+            <p class="subtitle">The Wi-Fi networks your Mac remembers</p>
         </header>
 
         <section class="card story">
-            <p class="lede">WiFi Check is a simple app that displays information about the WiFi connections made from your Mac. Recent versions of macOS have changed the way this information is stored, so I updated the app to work with macOS 26. Enjoy!</p>
+            <p class="lede">WiFi Check is a simple app that displays information about the Wi-Fi connections made from your Mac. Recent versions of macOS have changed the way this information is stored, so I updated the app to work with macOS 26. Enjoy!</p>
             <figure class="shot">
-                <img src="wificheckwindow.png" alt="WiFi Check showing known networks on a Mac">
+                <img src="wificheckwindow.jpg" alt="WiFi Check showing known Wi-Fi networks on a Mac" width="1800" height="1283" fetchpriority="high">
             </figure>
             <div class="modes">
                 <div class="mode">
@@ -97,20 +188,20 @@
             </article>
 
             <article>
-                <h3>Woah! You also want a password to show me my WiFi password?</h3>
-                <p>Yes. However, if you want to find this information yourself, this can also be found by opening the <code>Keychain Access</code> app from your <code>/Applications/Utilities</code> folder, searching for your WiFi network name, selecting the item in the list, clicking on the "Show password" checkbox... Anyway, this was more of convenience, and it uses the Apple supplied Keychain APIs, so up to you.</p>
+                <h3>Woah! You also want a password to show me my Wi-Fi password?</h3>
+                <p>Yes. However, if you want to find this information yourself, this can also be found by opening the <code>Keychain Access</code> app from your <code>/Applications/Utilities</code> folder, searching for your Wi-Fi network name, selecting the item in the list, clicking on the "Show password" checkbox... Anyway, this was more of convenience, and it uses the Apple supplied Keychain APIs, so up to you.</p>
             </article>
 
             <article>
-                <h3>What does "Forget Network" actually do? Will this delete my WiFi?</h3>
-                <p>No. Forget removes the WiFi entry from <code>com.apple.wifi.known-networks.plist</code> (via the privileged helper), from the preferred-network list, and from the saved AirPort keychain password. You will have to rejoin that WiFi just like you did the first time.</p>
-                <p>You can also remove old WiFi connections outside the context of the app. If you go into your <code>System Settings</code>, select <code>Wi-Fi</code>, then scroll to the bottom and click <code>Advanced...</code> you'll see a list of "Known Networks". This should be the same list you see in the WiFi Check app.</p>
+                <h3>What does "Forget Network" actually do? Will this delete my Wi-Fi?</h3>
+                <p>No. Forget removes the Wi-Fi entry from <code>com.apple.wifi.known-networks.plist</code> (via the privileged helper), from the preferred-network list, and from the saved AirPort keychain password. You will have to rejoin that Wi-Fi just like you did the first time.</p>
+                <p>You can also remove old Wi-Fi connections outside the context of the app. If you go into your <code>System Settings</code>, select <code>Wi-Fi</code>, then scroll to the bottom and click <code>Advanced...</code> you'll see a list of "Known Networks". This should be the same list you see in the WiFi Check app.</p>
             </article>
 
             <article>
                 <h3>What exactly is the purpose of this app?</h3>
-                <p>¯\_(ツ)_/¯</p>
-                <p>I was curious about the information stored in the <code>/Library/Preferences/com.apple.wifi.known-networks.plist</code> file and wrote an app to display it. I've found it useful to see what networks my Mac remembers and to remove networks I no longer use.</p>
+                <p>It lists the Wi-Fi networks your Mac remembers and lets you remove the ones you no longer use. The data comes from <code>/Library/Preferences/com.apple.wifi.known-networks.plist</code>.</p>
+                <p>I wrote it because I wanted to see what macOS stores in that file. That list turned out to be a useful way to clean up old networks.</p>
             </article>
 
             <article>
