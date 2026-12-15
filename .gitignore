@@ -13,3 +13,4 @@ Config/Local.xcconfig
 Config/Signing.local.xcconfig
 Scripts/ExportOptions.plist
 .worktrees/
+.wrangler/

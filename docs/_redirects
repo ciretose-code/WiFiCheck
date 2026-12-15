@@ -1,0 +1,21 @@
+# Permanent aliases of the canonical homepage.
+/index.html / 301
+/index / 301
+
+# Retired assets that used to be linked from this site.
+/wificheckwindow.png /wificheckwindow.jpg 301
+/normalize.css /style.css 301
+/skeleton.css /style.css 301
+
+# Browser icon requests. These are files, not pages.
+/favicon.ico /wificheck128.png 301
+/apple-touch-icon.png /wificheck192.png 301
+/apple-touch-icon-precomposed.png /wificheck192.png 301
+
+# Worker config is not a public URL.
+/wrangler.jsonc / 301
+
+# The error document is not its own page. html_handling would otherwise
+# publish /404 as a 200. Missing URLs still render 404.html with status 404.
+/404.html / 301
+/404 / 301
