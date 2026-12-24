@@ -1,5 +1,9 @@
 # WiFi Check
 
+[![Tests](https://github.com/ciretose-code/WiFiCheck/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ciretose-code/WiFiCheck/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/ciretose-code/WiFiCheck)](https://github.com/ciretose-code/WiFiCheck/releases/latest)
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-blue)
+[![License](https://img.shields.io/github/license/ciretose-code/WiFiCheck)](LICENSE)
 
 A macOS app that displays detailed information about the Wi-Fi networks your Mac has connected to, sourced directly from the system's protected Wi-Fi preferences file.
 
