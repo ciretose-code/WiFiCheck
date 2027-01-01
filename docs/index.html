@@ -74,6 +74,14 @@
                     },
                     {
                         "@type": "Question",
+                        "name": "What changed with Full Disk Access in macOS 27.3?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "macOS 27.3 adds more steps, and a stronger warning, before an app gets Full Disk Access. Access you gave WiFi/Check before updating to 27.3 should carry over. To set it up on 27.3 or later: 1. Open System Settings → Privacy & Security → Full Disk Access, click +, and choose WiFiCheck. 2. When macOS warns you, click Bypass System Protections, then Turn On Full Disk Access. 3. Enter your password and click Modify Settings. macOS also offers Choose Folders. I'd rather use that too, but it doesn't work here: it can only unlock folders, and macOS protects the Wi-Fi history file on its own. Don't want to give WiFi/Check full access? Copy the file yourself instead. Terminal needs the same access to make the copy, but you can take it away again right after."
+                        }
+                    },
+                    {
+                        "@type": "Question",
                         "name": "Woah! You also want a password to show me my Wi-Fi password?",
                         "acceptedAnswer": {
                             "@type": "Answer",
@@ -194,6 +202,18 @@
             <article>
                 <h3>Yeah, I'm not giving some random app I download full disk access and elevated privileges.</h3>
                 <p>Smart! I wouldn't trust any app I just downloaded either. Hence, the option to "try it out" by copying the required file to a location the app can read from. In 2.0, coming soon, you can skip both and just use Live Diagnostics.</p>
+            </article>
+
+            <article>
+                <h3>What changed with Full Disk Access in macOS 27.3?</h3>
+                <p>macOS 27.3 adds more steps, and a stronger warning, before an app gets Full Disk Access. Access you gave WiFi<span class="slash">/</span>Check before updating to 27.3 should carry over. To set it up on 27.3 or later:</p>
+                <ol>
+                    <li>Open <strong>System Settings → Privacy &amp; Security → Full Disk Access</strong>, click <strong>+</strong>, and choose <strong>WiFiCheck</strong>.</li>
+                    <li>When macOS warns you, click <strong>Bypass System Protections</strong>, then <strong>Turn On Full Disk Access</strong>.</li>
+                    <li>Enter your password and click <strong>Modify Settings</strong>.</li>
+                </ol>
+                <p>macOS also offers <strong>Choose Folders</strong>. I'd rather use that too, but it doesn't work here: it can only unlock folders, and macOS protects the Wi-Fi history file on its own.</p>
+                <p>Don't want to give WiFi<span class="slash">/</span>Check full access? Copy the file yourself instead. Terminal needs the same access to make the copy, but you can take it away again right after. The <a href="https://github.com/ciretose-code/WiFiCheck#giving-access-to-the-file">README</a> has the commands, and Apple explains the choices in <a href="https://support.apple.com/en-us/149699">If an app asks for Full Disk Access</a>.</p>
             </article>
 
             <article>
