@@ -1,4 +1,4 @@
-# Contributing to WiFi Check
+# Contributing to WiFi/Check
 
 Thanks for your interest in contributing. This is a small personal project, but pull requests and issues are welcome.
 

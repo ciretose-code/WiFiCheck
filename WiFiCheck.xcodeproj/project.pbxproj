@@ -52,6 +52,10 @@
 		F0E1D2C3B4A5968778695A4B /* WiFiDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F2A3B4C5D6478899AABB00 /* WiFiDataTests.swift */; };
 		F2A3B4C5D6E7F89900FF66CC /* known-networks-sample.plist in Resources */ = {isa = PBXBuildFile; fileRef = E1F2A3B4C5D6E78899EE55BB /* known-networks-sample.plist */; };
 		F6A7B8C9D0E1922334FF0066 /* preferred-networks-english.txt in Resources */ = {isa = PBXBuildFile; fileRef = E5F6A7B8C9D0811223EEFF55 /* preferred-networks-english.txt */; };
+		D1A600010000000000000002 /* LiveDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A600010000000000000001 /* LiveDiagnostics.swift */; };
+		D1A600020000000000000002 /* LiveDiagnosticsMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A600020000000000000001 /* LiveDiagnosticsMonitor.swift */; };
+		D1A600030000000000000002 /* LiveDiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A600030000000000000001 /* LiveDiagnosticsView.swift */; };
+		D1A600040000000000000002 /* LiveDiagnosticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A600040000000000000001 /* LiveDiagnosticsTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -152,6 +156,10 @@
 		F0A1B2C3D4E5F60718293B5B /* ForgetAuthenticationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgetAuthenticationTests.swift; sourceTree = "<group>"; };
 		FE4B6EE7ED4E4D77A8DCC076 /* FixtureHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureHelpers.swift; sourceTree = "<group>"; };
 		FF125ADE13D04B59A57E952F /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		D1A600010000000000000001 /* LiveDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDiagnostics.swift; sourceTree = "<group>"; };
+		D1A600020000000000000001 /* LiveDiagnosticsMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDiagnosticsMonitor.swift; sourceTree = "<group>"; };
+		D1A600030000000000000001 /* LiveDiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDiagnosticsView.swift; sourceTree = "<group>"; };
+		D1A600040000000000000001 /* LiveDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDiagnosticsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -182,6 +190,7 @@
 				B24B9B734AA9433A9A92AB1A /* SSIDParsingTests.swift */,
 				5C67340581DB4598A8F0405E /* FrequencyBandTests.swift */,
 				E1F2A3B4C5D6478899AABB00 /* WiFiDataTests.swift */,
+				D1A600040000000000000001 /* LiveDiagnosticsTests.swift */,
 				A1B2C3D4E5F6478899AABB11 /* SortTests.swift */,
 				C3D4E5F6A7B8699001CCDD33 /* KnownNetworksParsingTests.swift */,
 				B0C1D2E3F405162738495A61 /* UpdateReleaseURLTests.swift */,
@@ -257,6 +266,9 @@
 				7B5A4387272362CE00E4D73F /* WiFiDateBox.swift */,
 				7B2086C0270A991A007A6500 /* WiFiDataDetail.swift */,
 				AABB00011122334455667799 /* WiFiQRCode.swift */,
+				D1A600010000000000000001 /* LiveDiagnostics.swift */,
+				D1A600020000000000000001 /* LiveDiagnosticsMonitor.swift */,
+				D1A600030000000000000001 /* LiveDiagnosticsView.swift */,
 				7B0A252F270A660200A51D79 /* WiFiDataManager.swift */,
 				7B3DEFDE26EBF0DE007BE881 /* Assets.xcassets */,
 				7B3DEFE326EBF0DE007BE881 /* Info.plist */,
@@ -469,6 +481,9 @@
 				7B3DEFDB26EBF0DC007BE881 /* WiFiCheckApp.swift in Sources */,
 				7B2086C1270A991A007A6500 /* WiFiDataDetail.swift in Sources */,
 				AABB00011122334455667788 /* WiFiQRCode.swift in Sources */,
+				D1A600010000000000000002 /* LiveDiagnostics.swift in Sources */,
+				D1A600020000000000000002 /* LiveDiagnosticsMonitor.swift in Sources */,
+				D1A600030000000000000002 /* LiveDiagnosticsView.swift in Sources */,
 				7B6FE0E72719408C00CF5CEB /* Utils.swift in Sources */,
 				7B0B6A88272CA8C3006053B8 /* KeychainAccess.swift in Sources */,
 				F0A1B2C3D4E5F60718293A4C /* ForgetAuthentication.swift in Sources */,
@@ -482,6 +497,7 @@
 				E47D8B6D42314920B09C43FC /* SSIDParsingTests.swift in Sources */,
 				D1A2B3C4D5E64789A0B1C2D3 /* FrequencyBandTests.swift in Sources */,
 				F0E1D2C3B4A5968778695A4B /* WiFiDataTests.swift in Sources */,
+				D1A600040000000000000002 /* LiveDiagnosticsTests.swift in Sources */,
 				B2C3D4E5F6A7588990BBCC22 /* SortTests.swift in Sources */,
 				D4E5F6A7B8C9700112DDEE44 /* KnownNetworksParsingTests.swift in Sources */,
 				A9B0C1D2E3F4051627384950 /* UpdateReleaseURLTests.swift in Sources */,
@@ -707,12 +723,12 @@
 				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
 				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
 				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
-				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
+				ENABLE_RESOURCE_ACCESS_LOCATION = YES;
 				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = NO;
 				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
 				ENABLE_RESOURCE_ACCESS_USB = NO;
 				INFOPLIST_FILE = WiFiCheck/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "WiFi Check";
+				INFOPLIST_KEY_CFBundleDisplayName = WiFiCheck;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -757,12 +773,12 @@
 				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
 				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
 				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
-				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
+				ENABLE_RESOURCE_ACCESS_LOCATION = YES;
 				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = NO;
 				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
 				ENABLE_RESOURCE_ACCESS_USB = NO;
 				INFOPLIST_FILE = WiFiCheck/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "WiFi Check";
+				INFOPLIST_KEY_CFBundleDisplayName = WiFiCheck;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				LD_RUNPATH_SEARCH_PATHS = (
