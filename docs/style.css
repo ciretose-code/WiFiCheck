@@ -1,45 +1,23 @@
+/* Light and dark follow the color-scheme meta tag, which theme.js sets from the footer toggle. */
 :root {
-    --paper: antiquewhite;
-    --card: #fff8ee;
-    --ink: #1a1210;
-    --ink-soft: #6b5e52;
-    --accent: rebeccapurple;
+    --paper: light-dark(antiquewhite, #191311);
+    --card: light-dark(#fff8ee, #241c19);
+    --ink: light-dark(#1a1210, #f5ebdf);
+    --ink-soft: light-dark(#6b5e52, #bcac9c);
+    --accent: light-dark(rebeccapurple, #c3a1f0);
     /* Behind white text, so it stays dark in both modes. */
-    --accent-fill: rebeccapurple;
-    --accent-dim: rgba(102, 51, 153, 0.1);
-    --border: rgba(102, 51, 153, 0.12);
-    --accent-edge: rgba(102, 51, 153, 0.35);
-    --accent-strong: rgba(102, 51, 153, 0.55);
-    --accent-hover: rgba(102, 51, 153, 0.18);
-    --chip: rgba(255, 255, 255, 0.65);
-    --chip-hover: #fff;
-    --icon-hover: rgba(15, 23, 42, 0.06);
-    --ok: #1a7f37;
-    --alert: #c0392b;
-    --shadow: 0 4px 20px rgba(80, 40, 20, 0.06), 0 1px 3px rgba(80, 40, 20, 0.04);
-    color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --paper: #191311;
-        --card: #241c19;
-        --ink: #f5ebdf;
-        --ink-soft: #bcac9c;
-        --accent: #c3a1f0;
-        --accent-fill: #7a45b0;
-        --accent-dim: rgba(195, 161, 240, 0.12);
-        --border: rgba(195, 161, 240, 0.16);
-        --accent-edge: rgba(195, 161, 240, 0.35);
-        --accent-strong: rgba(195, 161, 240, 0.6);
-        --accent-hover: rgba(195, 161, 240, 0.2);
-        --chip: rgba(255, 255, 255, 0.06);
-        --chip-hover: rgba(255, 255, 255, 0.12);
-        --icon-hover: rgba(255, 255, 255, 0.1);
-        --ok: #5fcf80;
-        --alert: #ff8a7a;
-        --shadow: 0 4px 20px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.25);
-    }
+    --accent-fill: light-dark(rebeccapurple, #7a45b0);
+    --accent-dim: light-dark(rgba(102, 51, 153, 0.1), rgba(195, 161, 240, 0.12));
+    --border: light-dark(rgba(102, 51, 153, 0.12), rgba(195, 161, 240, 0.16));
+    --accent-edge: light-dark(rgba(102, 51, 153, 0.35), rgba(195, 161, 240, 0.35));
+    --accent-strong: light-dark(rgba(102, 51, 153, 0.55), rgba(195, 161, 240, 0.6));
+    --accent-hover: light-dark(rgba(102, 51, 153, 0.18), rgba(195, 161, 240, 0.2));
+    --chip: light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.06));
+    --chip-hover: light-dark(#fff, rgba(255, 255, 255, 0.12));
+    --icon-hover: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.1));
+    --ok: light-dark(#1a7f37, #5fcf80);
+    --alert: light-dark(#c0392b, #ff8a7a);
+    --shadow: 0 4px 20px light-dark(rgba(80, 40, 20, 0.06), rgba(0, 0, 0, 0.3)), 0 1px 3px light-dark(rgba(80, 40, 20, 0.04), rgba(0, 0, 0, 0.25));
 }
 
 *,
@@ -78,6 +56,10 @@ a:focus-visible,
 .home-link:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
+}
+
+.slash {
+    color: var(--accent);
 }
 
 code {
@@ -463,7 +445,12 @@ code {
 }
 
 footer {
-    padding: 0.5rem 0 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1.25rem;
+    padding: 0.5rem 1rem 1.5rem;
     text-align: center;
     color: var(--ink-soft);
     font-size: 0.85rem;
@@ -471,6 +458,48 @@ footer {
 
 footer a {
     color: var(--accent);
+}
+
+.theme-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--accent-edge);
+    border-radius: 999px;
+    background: var(--card);
+}
+
+.theme-switch button {
+    padding: 0.4rem 0.7rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.theme-switch button:hover {
+    color: var(--ink);
+}
+
+.theme-switch button[aria-pressed="true"] {
+    background: var(--accent-fill);
+    color: #fff;
+}
+
+.theme-switch button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    footer {
+        flex-direction: column;
+    }
 }
 
 @media (max-width: 520px) {
