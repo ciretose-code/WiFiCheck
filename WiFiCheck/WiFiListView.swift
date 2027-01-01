@@ -42,6 +42,7 @@ struct WiFiListView: View {
     @State private var listSelection: WiFiData? = nil
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var hasAutoSelected = false
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
@@ -57,6 +58,14 @@ struct WiFiListView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Live Diagnostics", systemImage: "waveform.path.ecg") {
+                    openWindow(id: LiveDiagnosticsView.windowID)
+                }
+                .help("Check your current Wi-Fi connection")
+            }
+        }
         .onChange(of: wifidataArray) {
             guard !hasAutoSelected, !wifidataArray.isEmpty else { return }
             hasAutoSelected = true
@@ -200,12 +209,12 @@ struct WiFiListPane: View {
         switch result {
         case .upToDate(let currentTag):
             alert.messageText = "You're Up to Date"
-            alert.informativeText = "WiFi Check \(UpdateChecker.displayVersion(currentTag)) is the latest published release."
+            alert.informativeText = "WiFi/Check \(UpdateChecker.displayVersion(currentTag)) is the latest published release."
             alert.addButton(withTitle: "OK")
             alert.runModal()
         case .updateAvailable(let currentTag, let release):
             alert.messageText = "Update Available"
-            alert.informativeText = "WiFi Check \(release.displayVersion) is available. You're currently running \(UpdateChecker.displayVersion(currentTag))."
+            alert.informativeText = "WiFi/Check \(release.displayVersion) is available. You're currently running \(UpdateChecker.displayVersion(currentTag))."
             alert.addButton(withTitle: "Open Release Page")
             alert.addButton(withTitle: "Cancel")
 
@@ -335,8 +344,8 @@ struct WiFiListPane: View {
 
         To fix this:
         1. File → Remove Helper…, then try Install Helper again
-        2. System Settings → Privacy & Security → Login Items & Extensions — enable WiFi Check under App Background Activity
-        3. System Settings → Privacy & Security → Full Disk Access — enable WiFi Check if it isn’t listed
+        2. System Settings → Privacy & Security → Login Items & Extensions — enable WiFiCheck under App Background Activity
+        3. Give WiFiCheck Full Disk Access in System Settings → Privacy & Security
         """
     }
 
@@ -347,10 +356,10 @@ struct WiFiListPane: View {
         \(detail)
 
         To fix this:
-        1. System Settings → Privacy & Security → Full Disk Access — enable WiFi Check:
+        1. Give WiFiCheck Full Disk Access in System Settings → Privacy & Security:
            \(Constants.fullDiskAccessTargetPath)
            (Prefer the host app, not a nested helper Mach-O. Remove any stale helper-only entries.)
-        2. System Settings → Privacy & Security → Login Items & Extensions — enable WiFi Check background activity
+        2. System Settings → Privacy & Security → Login Items & Extensions — enable WiFiCheck background activity
         3. File → Remove Helper…, then Install Helper again
         """
     }
@@ -454,14 +463,14 @@ struct WiFiListPane: View {
                             Image(systemName: "wifi.slash")
                                 .font(.system(size: 40))
                                 .foregroundColor(.secondary)
-                            Text("No Networks Loaded")
+                            Text("No History Loaded")
                                 .font(.headline)
-                            Text("Set up access to your WiFi history to get started.")
+                            Text("Optional: see every network this Mac remembers.")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: 220)
-                            Button("Open Setup") {
+                            Button("Set Up History…") {
                                 NotificationCenter.default.post(name: .showSetupSheet, object: nil)
                             }
                             .buttonStyle(WiFiButtonStyle())
@@ -479,22 +488,17 @@ struct WiFiListPane: View {
         }
         .onAppear {
             sortString = selectedSort.title
-            // If helper is already running, load directly; otherwise show setup
+            // History is optional: load it if access is already set up, but never prompt at launch.
             if WiFiDataManager.shared.helperIsRunning {
                 WiFiDataManager.shared.loadViaHelper { networks, _ in
                     if let networks = networks, !networks.isEmpty {
                         sharedNetworks = networks
                         applySort()
                         reloadView.toggle()
-                    } else if WiFiDataManager.shared.needsPassword() {
-                        showSetupSheet = true
                     }
                 }
             } else {
                 loadWiFiData()
-                if WiFiDataManager.shared.needsPassword() {
-                    showSetupSheet = true
-                }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .showSetupSheet)) { _ in
@@ -563,12 +567,13 @@ struct SetupSheetView: View {
                 Image(systemName: "lock.rectangle.stack")
                     .font(.system(size: 48))
                     .foregroundColor(.secondary)
-                Text("WiFi Check Setup")
+                Text("Set Up Wi-Fi History")
                     .font(.title)
                     .fontWeight(.semibold)
-                Text("The system WiFi file is protected by macOS and requires elevated access to read.")
+                Text("This is optional. macOS protects the list of networks your Mac remembers, so reading it takes extra access. Live Diagnostics works without it.")
                     .multilineTextAlignment(.center)
                     .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: 720)
             }
             .padding(.top, 36)
@@ -593,11 +598,12 @@ struct SetupSheetView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         VStack(alignment: .leading, spacing: 4) {
                             Label("Enter your admin password if prompted", systemImage: "1.circle.fill")
-                            Label("Enable WiFi Check in System Settings → Login Items → App Background Activity", systemImage: "2.circle.fill")
-                            Label("Grant Full Disk Access to WiFi Check", systemImage: "3.circle.fill")
+                            Label("Enable WiFiCheck in System Settings → Login Items → App Background Activity", systemImage: "2.circle.fill")
+                            Label("Give WiFiCheck Full Disk Access", systemImage: "3.circle.fill")
                         }
                         .font(.caption)
                         .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
 
                         if helperNeedsFDA {
                             HStack(alignment: .top, spacing: 6) {
@@ -605,7 +611,7 @@ struct SetupSheetView: View {
                                     .foregroundColor(.orange)
                                     .font(.caption)
                                     .padding(.top, 1)
-                                Text("One more step — grant **Full Disk Access** to WiFi Check itself:\n`\(Constants.fullDiskAccessTargetPath)`\nPrefer the host app (bundle ID \(Constants.appBundleIdentifier)). The privileged helper is launchd-started without its own Launch Services identity, so FDA on a nested helper binary goes stale on updates.")
+                                Text(.init("One more step: give WiFiCheck Full Disk Access.\n\n\(HistoryAccess.steps(app: "WiFiCheck"))\n\nAdd the app itself, at `\(Constants.fullDiskAccessTargetPath)`, not the helper inside it. Access given to the helper stops working after updates."))
                                     .font(.caption)
                                     .foregroundColor(.primary)
                                     .multilineTextAlignment(.leading)
@@ -613,11 +619,11 @@ struct SetupSheetView: View {
                             }
                             Button(action: {
                                 NSWorkspace.shared.open(
-                                    URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
+                                    HistoryAccess.settingsURL())
                             }) {
                                 HStack {
                                     Image(systemName: "lock.open")
-                                    Text("Open Full Disk Access Settings")
+                                    Text("Open Privacy & Security Settings")
                                 }
                                 .frame(maxWidth: .infinity)
                             }
@@ -628,7 +634,7 @@ struct SetupSheetView: View {
                                     .foregroundColor(.green)
                                     .font(.caption)
                                     .padding(.top, 1)
-                                Text("Helper registered! System Settings opened — enable WiFi Check under **Privacy & Security → Login Items & Extensions**, then click below.")
+                                Text("Helper registered! System Settings opened — enable WiFiCheck under **Privacy & Security → Login Items & Extensions**, then click below.")
                                     .font(.caption)
                                     .foregroundColor(.primary)
                                     .multilineTextAlignment(.leading)
@@ -658,11 +664,11 @@ struct SetupSheetView: View {
                             }
                             Button(action: {
                                 NSWorkspace.shared.open(
-                                    URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
+                                    HistoryAccess.settingsURL())
                             }) {
                                 HStack {
                                     Image(systemName: "lock.open")
-                                    Text("Open Full Disk Access Settings")
+                                    Text("Open Privacy & Security Settings")
                                 }
                                 .frame(maxWidth: .infinity)
                             }
@@ -694,7 +700,7 @@ struct SetupSheetView: View {
                     recommended: false
                 ) {
                     VStack(spacing: 10) {
-                        Text("Run the command below in **Terminal.app** (not an IDE terminal). `sudo` alone is not enough — grant **Full Disk Access** to Terminal first (System Settings → Privacy & Security → Full Disk Access), then quit and reopen Terminal. Otherwise `cp` fails with “Operation not permitted.” The copy goes to a private Application Support folder with owner-only permissions. The app deletes it after a successful load — delete it yourself if you open the file another way.")
+                        Text(.init("Run the command below in **Terminal.app**, not an IDE's terminal. Terminal needs Full Disk Access first, even with `sudo`, or `cp` fails with “Operation not permitted.” Quit and reopen Terminal afterward.\n\n\(HistoryAccess.steps(app: "Terminal"))\n\nThe copy goes to a private folder only you can read. The app deletes it after a successful load. Delete it yourself if you open the file another way."))
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.leading)
@@ -702,6 +708,7 @@ struct SetupSheetView: View {
 
                         Text(sudoCommand)
                             .font(.system(.caption, design: .monospaced))
+                            .fixedSize(horizontal: false, vertical: true)
                             .padding(8)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(Color(NSColor.textBackgroundColor))
@@ -734,7 +741,7 @@ struct SetupSheetView: View {
 
             // Dismiss button — use ⌘Q to quit, or File > Setup to return here
             Button(action: { dismiss() }) {
-                Text("Dismiss")
+                Text("Not Now")
                     .foregroundColor(.secondary)
             }
             .buttonStyle(.plain)
@@ -838,22 +845,22 @@ struct RemoveHelperSheetView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("One manual step remaining", systemImage: "lock.fill")
                             .font(.callout.bold())
-                        Text("The helper's **Full Disk Access** entry is managed by macOS and cannot be removed automatically. To fully clean up:")
+                        Text("macOS manages the **Privacy & Security** entry, so the app can't remove it for you. To fully clean up:")
                             .font(.callout)
                             .foregroundColor(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("1. Open **System Settings → Privacy & Security → Full Disk Access**\n2. Find `WiFiCheckHelper` / `com.ciretose.macos.tool.WiFiCheck.helper`\n3. Click **–** to remove it")
+                        Text("1. Open **System Settings → Privacy & Security → Full Disk Access**\n2. Find WiFiCheck, `WiFiCheckHelper`, or `com.ciretose.macos.tool.WiFiCheck.helper`\n3. Click **–** to remove it")
                             .font(.callout)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Button(action: {
                         NSWorkspace.shared.open(
-                            URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
+                            HistoryAccess.settingsURL())
                     }) {
                         HStack {
                             Image(systemName: "lock.open")
-                            Text("Open Full Disk Access Settings")
+                            Text("Open Privacy & Security Settings")
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -874,7 +881,7 @@ struct RemoveHelperSheetView: View {
 
                     Divider()
 
-                    Label("If you delete the app without removing the helper first, macOS will automatically remove the Background Activity entry, but the **Full Disk Access** entry in Privacy & Security will remain and must be removed manually.", systemImage: "info.circle")
+                    Label("If you delete the app without removing the helper first, the helper stops, but its Background Activity and **Full Disk Access** entries can stay listed in System Settings. Removing the helper here first clears the Background Activity entry.", systemImage: "info.circle")
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -923,6 +930,7 @@ struct RemoveHelperSheetView: View {
 
 struct WiFiDetailPane: View {
     let networks: [WiFiData]
+    @Environment(\.openWindow) private var openWindow
 
     private var mostRecentJoined: String {
         let dates = networks.compactMap { $0.JoinedBySystemAt }
@@ -943,23 +951,34 @@ struct WiFiDetailPane: View {
                     .font(.system(size: 60))
                     .foregroundStyle(Color.accentColor)
 
-                Text("WiFi Check")
+                Text("WiFi/Check")
                     .font(.title)
                     .fontWeight(.semibold)
 
-                Text("Your WiFi network history")
+                Text("Your current connection and Wi-Fi history")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+
+                Button {
+                    openWindow(id: LiveDiagnosticsView.windowID)
+                } label: {
+                    Label("Open Live Diagnostics", systemImage: "waveform.path.ecg")
+                }
+                .buttonStyle(WiFiButtonStyle())
 
                 Divider()
                     .padding(.horizontal, 40)
 
                 if networks.isEmpty {
-                    Text("Load your WiFi history to get started")
+                    Text("Live Diagnostics works right away. Seeing the networks this Mac remembers takes extra access, because macOS protects that list.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 40)
+                    Button("Set Up History…") {
+                        NotificationCenter.default.post(name: .showSetupSheet, object: nil)
+                    }
+                    .buttonStyle(WiFiButtonStyle())
                 } else {
                     LazyVGrid(
                         columns: [GridItem(.flexible()), GridItem(.flexible())],
@@ -979,7 +998,7 @@ struct WiFiDetailPane: View {
             }
         }
         .frame(minWidth: 400)
-        .accessibilityLabel("No network selected. Summary of WiFi history shown.")
+        .accessibilityLabel("No network selected. Overview shown.")
     }
 }
 
@@ -1010,4 +1029,10 @@ private struct StatCard: View {
 
 #Preview {
     WiFiListView()
+}
+
+#Preview("Setup") {
+    SetupSheetView(sudoCommand: WiFiListPane.sudoCommand, onCopy: {}, onLoad: {}, onInstallHelper: {},
+                   helperInstalling: .constant(false), helperError: .constant(nil), helperNeedsApproval: .constant(false),
+                   helperNeedsFDA: .constant(true), showError: .constant(false), errorMessage: .constant(""))
 }

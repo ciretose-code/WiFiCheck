@@ -414,7 +414,8 @@ class Utils {
     ///
     /// Unlike `runCommand`, this does not treat empty stdout as a failure. Use this when
     /// success must be determined from the process exit status rather than localized text.
-    static func runCommandWithStatus(_ executable: String, withArgs args: [String], withEnvironment env: [String:String]? = nil, timeout: TimeInterval = 30.0) throws -> CommandResult {
+    /// `onStart` receives the running process so a caller can terminate it early.
+    static func runCommandWithStatus(_ executable: String, withArgs args: [String], withEnvironment env: [String:String]? = nil, timeout: TimeInterval = 30.0, onStart: ((Process) -> Void)? = nil) throws -> CommandResult {
         let task = Process()
         task.executableURL = URL(fileURLWithPath: executable)
         task.arguments = args
@@ -431,6 +432,7 @@ class Utils {
         } catch {
             throw RuntimeError(message: "\(error)", kind: .taskRun)
         }
+        onStart?(task)
 
         // Set up timeout handler using a lock to safely share the flag across threads
         var didTimeout = false

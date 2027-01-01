@@ -120,3 +120,35 @@ enum Constants {
         Bundle.main.bundlePath
     }
 }
+
+/// How to let the app read the protected known-networks file, which needs Full Disk Access.
+///
+/// macOS 27.3 added a "Choose Folders" alternative, but it can't cover this file: macOS
+/// protects the plist itself, not /Library/Preferences, and the picker accepts only folders.
+/// 27.3 also dropped the `Privacy_AllFiles` System Settings link.
+enum HistoryAccess {
+    static var isMacOS27_3OrLater: Bool {
+        if #available(macOS 27.3, *) { return true }
+        return false
+    }
+
+    static func settingsURL(macOS27_3: Bool = isMacOS27_3OrLater) -> URL {
+        macOS27_3
+            ? URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension")!
+            : URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!
+    }
+
+    /// Step-by-step instructions for granting `app` access. Markdown.
+    static func steps(app: String, macOS27_3: Bool = isMacOS27_3OrLater) -> String {
+        guard macOS27_3 else {
+            return "In **System Settings → Privacy & Security → Full Disk Access**, turn on \(app). If it isn't listed, click **+** to add it."
+        }
+        return """
+        1. Open **System Settings → Privacy & Security → Full Disk Access**, click **+**, and choose \(app).
+        2. When macOS warns you, click **Bypass System Protections**, then **Turn On Full Disk Access**.
+        3. Enter your password and click **Modify Settings**.
+
+        macOS also offers **Choose Folders**, but that doesn't work here. It can only unlock folders, and macOS protects the Wi-Fi history file on its own.
+        """
+    }
+}

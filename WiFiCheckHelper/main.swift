@@ -6,7 +6,7 @@ private let kWifiPlistPath = "/Library/Preferences/com.apple.wifi.known-networks
 private let kMachServiceName = "com.ciretose.macos.tool.WiFiCheck.helper"
 private let logger = Logger(subsystem: "com.ciretose.wificheck", category: "WiFiCheckHelper")
 
-/// Only the WiFi Check app may talk to this privileged helper.
+/// Only the WiFi/Check app may talk to this privileged helper.
 /// Team ID comes from `WiFiCheckTeamID` in Info.plist (`$(DEVELOPMENT_TEAM)` via Config/Local.xcconfig).
 private let kClientCodeSigningRequirement: String = {
     guard let teamID = Bundle.main.object(forInfoDictionaryKey: "WiFiCheckTeamID") as? String,

@@ -19,12 +19,20 @@ if [ -z "${WRAPPER_NAME}" ]; then
 fi
 
 if [ -z "${BUILT_PRODUCTS_DIR}" ]; then
-  # Find the most recent Debug build in DerivedData
-  BUILT_PRODUCTS_DIR=$(find "${HOME}/Library/Developer/Xcode/DerivedData" \
-    -path "*/Build/Products/Debug/${WRAPPER_NAME}" -maxdepth 6 2>/dev/null \
-    | sort -t/ -k1,1 | tail -1 | xargs dirname 2>/dev/null)
+  # Find the newest signed Debug build in DerivedData. Compare the signature file's
+  # date: the .app folder's own date doesn't change on incremental builds.
+  NEWEST=0
+  for app in "${HOME}/Library/Developer/Xcode/DerivedData"/WiFiCheck-*/Build/Products/Debug/"${WRAPPER_NAME}"; do
+    signature="${app}/Contents/_CodeSignature/CodeResources"
+    [ -f "${signature}" ] || continue
+    built=$(/usr/bin/stat -f %m "${signature}")
+    if [ "${built}" -gt "${NEWEST}" ]; then
+      NEWEST="${built}"
+      BUILT_PRODUCTS_DIR=$(dirname "${app}")
+    fi
+  done
   if [ -z "${BUILT_PRODUCTS_DIR}" ]; then
-    echo "install-dev.sh: could not locate built ${WRAPPER_NAME} in DerivedData" >&2
+    echo "install-dev.sh: could not find a signed Debug build of ${WRAPPER_NAME} in DerivedData" >&2
     exit 1
   fi
 fi
@@ -37,7 +45,7 @@ if [ ! -d "${SRC}" ]; then
   exit 1
 fi
 
-echo "install-dev.sh: copying ${WRAPPER_NAME} → ${DEST}"
+echo "install-dev.sh: copying ${SRC} → ${DEST}"
 # ditto preserves code signatures; sudo needed to write to /Applications
 sudo ditto "${SRC}" "${DEST}"
 echo "install-dev.sh: done — run /Applications/${WRAPPER_NAME} to test Option 1 (helper daemon)"

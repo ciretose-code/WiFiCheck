@@ -26,6 +26,14 @@ final class HelperBundlePathTests: XCTestCase {
         XCTAssertEqual(appURL.deletingLastPathComponent().lastPathComponent, "LaunchDaemons")
     }
 
+    /// macOS 27.3 dropped the Privacy_AllFiles link and changed the Full Disk Access prompt.
+    func testHistoryAccessMatchesMacOSVersion() {
+        XCTAssertFalse(HistoryAccess.settingsURL(macOS27_3: true).absoluteString.contains("Privacy_AllFiles"))
+        XCTAssertTrue(HistoryAccess.settingsURL(macOS27_3: false).absoluteString.contains("Privacy_AllFiles"))
+        XCTAssertTrue(HistoryAccess.steps(app: "WiFiCheck", macOS27_3: true).contains("Bypass System Protections"))
+        XCTAssertFalse(HistoryAccess.steps(app: "WiFiCheck", macOS27_3: false).contains("Bypass System Protections"))
+    }
+
     /// Full Disk Access should target the host app (stable LS identity), not the
     /// launchd-exec'd helper binary.
     func testFullDiskAccessTargetsHostApp() {

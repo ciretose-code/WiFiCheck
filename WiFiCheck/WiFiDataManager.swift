@@ -349,11 +349,6 @@ class WiFiDataManager {
         }
     }
     
-    func needsPassword() -> Bool {
-        if loadedFromDrop { return false }
-        return !hasDirectAccess()
-    }
-
     /// Checks if the app can actually open the WiFi preferences file.
     /// Uses a real open() attempt rather than access()/isReadableFile because the
     /// file is chmod 600 root:wheel — access() checks DAC and always returns false
@@ -780,7 +775,7 @@ class WiFiDataManager {
         code: 100,
         userInfo: [NSLocalizedDescriptionKey:
             "The helper is registered and System Settings has been opened. " +
-            "Enable WiFi Check under Privacy & Security → Login Items & Extensions, then click Install Helper again."]
+            "Enable WiFiCheck under Privacy & Security → Login Items & Extensions, then click Install Helper again."]
     )
 
     /// XPC domain for helper load failures that are not the helper's own reply error.

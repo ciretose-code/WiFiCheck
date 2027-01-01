@@ -4,7 +4,7 @@
 
 WiFi/Check is a **macOS-only SwiftUI app** for inspecting the system Wi-Fi known-networks plist, showing connection history, security details, BSSID/channel history, and stored passwords. The current docs and project settings target **Xcode 26+** and **macOS 26+**.
 
-The app has two supported data-access paths:
+Live Diagnostics needs no special access. Wi-Fi history is **optional**: never prompt for the helper or Full Disk Access at launch. It has two supported data-access paths:
 
 1. **Privileged helper (recommended)** — a launchd daemon installed with `SMAppService.daemon` reads `/Library/Preferences/com.apple.wifi.known-networks.plist` as root and returns the raw plist over XPC. The same helper can delete a single validated `wifi.ssid.<hex>` entry so Forget actually edits the store this app displays.
 2. **Manual file import** — the user copies the plist to a readable location or opens/drags in a plist file; this works without the helper but does not provide live system access.
@@ -32,11 +32,11 @@ For helper testing, the built app must be installed to `/Applications` because `
 Releases use the shared **osxr** toolkit (`osxr.json` at the repo root). In an
 agent session run `/osxr:release` (dry-run first; `--apply` only after confirmation).
 
-There are **no XCTest targets** in this repo today, so there is no single-test command to run. There is also **no lint/formatter configuration**; follow the existing Swift style and rely on Xcode compiler diagnostics.
+Unit tests live in `WiFiCheckTests`; run them with `xcodebuild -project WiFiCheck.xcodeproj -scheme WiFiCheck test`. There is **no lint/formatter configuration**; follow the existing Swift style and rely on Xcode compiler diagnostics.
 
 ## High-Level Architecture
 
-The app uses a **singleton-service pattern**, not MVVM. There is no `ObservableObject` or `@EnvironmentObject`; views keep local `@State` and call shared services directly.
+The app uses a **singleton-service pattern**, not MVVM. There is no `ObservableObject` or `@EnvironmentObject`; views keep local `@State` and call shared services directly. The one exception is Live Diagnostics, whose window owns an `@Observable` `LiveDiagnosticsMonitor`.
 
 - **`WiFiCheck` target** — the SwiftUI app.
 - **`WiFiCheckHelper` target** — a privileged background helper/launch daemon that reads the protected plist as root and can delete one known-networks entry.
@@ -49,11 +49,15 @@ The main flow is:
 3. `NetworkSetup.shared` wraps `/usr/sbin/networksetup` to detect the actual Wi-Fi interface, fetch the preferred network order, read the current SSID, and remove a preferred-network entry. Preferred-list removal is not a full forget.
 4. `WiFiDataDetail` renders the selected network and handles password reveal, QR popover, and "Forget Network". Forget goes through `WiFiDataManager.forgetNetwork`, which deletes the plist entry via the helper, then best-effort preferred-list and keychain cleanup. The forget action is only available for live system data, not imported plist files.
 
+5. **Live Diagnostics** is a separate window that checks the current connection. `LiveDiagnostics.swift` holds pure, unit-tested logic (parsing, channel math, verdict); `LiveDiagnosticsMonitor.swift` does the I/O and runs only while the window is open; `LiveDiagnosticsView.swift` is the UI. Location access is optional and only unlocks the SSID and BSSID. Keep the list of contacted hosts in the window and README accurate.
+
 `WiFiData` mirrors the real plist structure rather than introducing a separate view model. It carries top-level fields, `BSSList`, `CaptiveProfile`, and `__OSSpecific__` content, and also provides display helpers such as security classification and human-readable disconnect reasons.
 
 The plist is parsed manually with `PropertyListSerialization` because the top level is a `Dictionary<String, AnyObject>`, not a clean Codable shape.
 
 ## Key Conventions
+
+**Product name**: write **WiFi/Check** in docs, the website, and UI copy. Use `WiFiCheck` for bundle names, targets, paths, and wherever text names the entry macOS shows in System Settings (a `/` isn't allowed in a file name).
 
 **Dependency-free app**: `CONTRIBUTING.md` explicitly asks contributors to keep the project dependency-free and avoid new entitlements or privacy permissions without strong justification.
 
