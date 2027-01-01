@@ -213,6 +213,23 @@ final class LiveDiagnosticsTests: XCTestCase {
         XCTAssertEqual(report.suggestion?.channel, 149)
     }
 
+    func testCongestionLevelCutoffs() {
+        let expected: [(Int, CongestionLevel)] = [(0, .clear), (1, .light), (29, .light), (30, .busy), (59, .busy), (60, .crowded), (200, .crowded)]
+        for (load, level) in expected {
+            XCTAssertEqual(CongestionLevel(load: load), level, "load \(load)")
+        }
+    }
+
+    func testBarUsesFixedScale() {
+        func fraction(_ load: Int) -> Double {
+            ChannelUsage(band: .ghz5, channel: 36, widthMHz: 80, networkCount: 1, load: load).barFraction
+        }
+        XCTAssertEqual(fraction(0), 0)
+        XCTAssertEqual(fraction(45), 0.5)
+        XCTAssertEqual(fraction(90), 1)
+        XCTAssertEqual(fraction(200), 1)
+    }
+
     func testOwnAccessPointIsNotANeighbor() throws {
         let own = "02:00:ab:01:10:0f"
         let nearby = [

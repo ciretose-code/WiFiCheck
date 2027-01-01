@@ -513,25 +513,29 @@ private struct ChannelCard: View {
             if let report {
                 Text(summary(report)).fixedSize(horizontal: false, vertical: true)
                 let shown = [report.current] + report.alternatives.prefix(Self.maxAlternatives)
-                let busiest = max(shown.map(\.load).max() ?? 0, 1)
+                Text("Interference from nearby networks (shorter is better)")
+                    .font(.caption).foregroundStyle(.secondary)
                 Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
                     ForEach(shown) { usage in
                         GridRow {
                             Text("Channel \(usage.channel)").fontWeight(usage == report.current ? .semibold : .regular)
                             GeometryReader { geometry in
-                                UnevenRoundedRectangle(bottomTrailingRadius: 4, topTrailingRadius: 4)
+                                Rectangle()
                                     .fill(Color.signalSeries.opacity(usage == report.current ? 1 : 0.5))
-                                    .frame(width: max(2, geometry.size.width * CGFloat(usage.load) / CGFloat(busiest)))
+                                    .frame(width: geometry.size.width * usage.barFraction)
                             }
                             .frame(height: 12)
+                            .background(.quaternary)
+                            .clipShape(RoundedRectangle(cornerRadius: 4))
                             .accessibilityHidden(true)
+                            Text(usage.level.rawValue).fontWeight(usage == report.current ? .semibold : .regular)
                             Text(rowNote(usage, isCurrent: usage == report.current))
                                 .font(.caption).foregroundStyle(.secondary).monospacedDigit()
                         }
                         .accessibilityElement(children: .combine)
                     }
                 }
-                Note("Longer bars mean more and stronger neighbors. \(report.current.band.rawValue) only, as seen from where your Mac is now.")
+                Note("Based on other \(report.current.band.rawValue) networks: how many overlap each channel and how strong their signals are here, not how much they're being used. Your own signal is shown above and may change a little if you switch.")
             } else {
                 Text("No nearby networks found yet. Run a scan to check.").foregroundStyle(.secondary)
             }
@@ -542,7 +546,7 @@ private struct ChannelCard: View {
     private func summary(_ report: CongestionReport) -> String {
         let current = report.current
         if let suggestion = report.suggestion {
-            return "Channel \(current.channel) is busy. Channel \(suggestion.channel) looks quieter. You can change it in your router's settings."
+            return "Channel \(current.channel) is \(current.level.rawValue.lowercased()). Channel \(suggestion.channel) looks quieter. If Wi-Fi feels slow, try restarting your router so it can pick again, or choose a channel in its settings."
         }
         return current.networkCount == 0
             ? "You have channel \(current.channel) to yourself."
