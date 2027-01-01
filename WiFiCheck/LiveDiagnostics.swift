@@ -321,8 +321,17 @@ struct Verdict: Equatable {
         if let concern = radio.security.concern {
             return make(.warning, "Connected, but not secure", concern, steps)
         }
+        if path.web == nil && path.router == nil {
+            return make(.unknown, "Your router couldn't be checked",
+                        "This network has no IPv4 router to test. Turn on internet checks for a clear answer.", steps)
+        }
         if path.web == nil {
             return make(.good, "Your Wi-Fi link looks good", "Internet checks are off, so this only covers your Mac and router.", steps)
+        }
+        if !routerReplies {
+            return make(.good, "You're online", routerSilent
+                ? "Wi-Fi and the internet are responding normally. Your router doesn't answer pings, which is common."
+                : "Wi-Fi and the internet are responding normally. The router couldn't be checked on this network.", steps)
         }
         return make(.good, "Everything looks good", "Wi-Fi, router, DNS, and internet are all responding normally.", steps)
     }

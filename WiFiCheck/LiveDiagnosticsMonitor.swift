@@ -112,6 +112,8 @@ enum WiFiRadio {
 struct WiFiRoute {
     var router: String?
     var dnsServer: String?
+    /// This Mac's IPv4 address on Wi-Fi.
+    var localAddress: String?
     var vpnActive = false
 
     static func current(interface: String) -> WiFiRoute {
@@ -128,11 +130,12 @@ struct WiFiRoute {
         for key in keys {
             guard let ipv4 = value(key), ipv4["InterfaceName"] as? String == interface else { continue }
             if let router = ipv4["Router"] as? String, IPv4Address(router) != nil { route.router = router }
+            route.localAddress = (ipv4["Addresses"] as? [String])?.first { IPv4Address($0) != nil }
             let service = key.split(separator: "/")[3]
             // Servers the user typed in override the ones from DHCP.
             let servers = value("Setup:/Network/Service/\(service)/DNS")?["ServerAddresses"] as? [String]
                 ?? value("State:/Network/Service/\(service)/DNS")?["ServerAddresses"] as? [String]
-            route.dnsServer = servers?.first { IPv4Address($0) != nil || IPv6Address($0) != nil }
+            route.dnsServer = servers?.first { IPv4Address($0) != nil } ?? servers?.first { IPv6Address($0) != nil }
         }
         return route
     }
@@ -149,7 +152,7 @@ enum PathProbe {
         async let router = ping(route.router, interface: interface)
         guard includeInternet else { return PathResults(router: await router) }
         async let internet = ping(internetHost, interface: interface)
-        async let dns = lookup(route.dnsServer)
+        async let dns = lookup(route.dnsServer, from: route.localAddress)
         async let web = web(interface: interface)
         return await PathResults(router: router, internet: internet, dns: dns, web: web)
     }
@@ -161,9 +164,15 @@ enum PathProbe {
         return output.flatMap(PingStats.parse) ?? PingStats(sent: 5, received: 0, times: [])
     }
 
-    private static func lookup(_ server: String?) async -> DNSCheck? {
+    private static func lookup(_ server: String?, from localAddress: String?) async -> DNSCheck? {
         guard let server else { return nil }
-        let output = await tool("/usr/bin/dig", ["+time=2", "+tries=1", "@\(server)", hotspotHost, "A"], timeout: 5)
+        var args = ["+time=2", "+tries=1", "@\(server)", hotspotHost, "A"]
+        // Send from the Wi-Fi address so Ethernet or a VPN doesn't carry the query. That
+        // can't reach a DNS server running on this Mac, and doesn't apply to IPv6 servers.
+        if let localAddress, let address = IPv4Address(server), !address.isLoopback {
+            args = ["-b", localAddress] + args
+        }
+        let output = await tool("/usr/bin/dig", args, timeout: 5)
         return output.map(DNSCheck.parse) ?? .failed
     }
 
@@ -178,13 +187,40 @@ enum PathProbe {
     }
 
     /// Runs a tool off the main and cooperative threads, since `Utils` blocks until it exits.
+    /// Cancelling the calling task terminates the tool.
     static func tool(_ path: String, _ args: [String], timeout: TimeInterval) async -> String? {
-        await withCheckedContinuation { continuation in
-            DispatchQueue.global(qos: .utility).async {
-                let result = try? Utils.runCommandWithStatus(path, withArgs: args, timeout: timeout)
-                continuation.resume(returning: result?.output)
+        let canceler = ProcessCanceler()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                DispatchQueue.global(qos: .utility).async {
+                    let result = try? Utils.runCommandWithStatus(path, withArgs: args, timeout: timeout, onStart: canceler.started)
+                    continuation.resume(returning: result?.output)
+                }
             }
+        } onCancel: {
+            canceler.cancel()
         }
+    }
+}
+
+/// Terminates a process on cancellation, even if cancellation comes before it starts.
+private final class ProcessCanceler: @unchecked Sendable {
+    private let lock = NSLock()
+    private var process: Process?
+    private var isCanceled = false
+
+    func started(_ process: Process) {
+        lock.lock()
+        defer { lock.unlock() }
+        self.process = process
+        if isCanceled { process.terminate() }
+    }
+
+    func cancel() {
+        lock.lock()
+        defer { lock.unlock() }
+        isCanceled = true
+        if let process, process.isRunning { process.terminate() }
     }
 }
 
@@ -291,6 +327,7 @@ final class LiveDiagnosticsMonitor {
     @ObservationIgnored private var supported: [WiFiBand: Set<Int>] = [:]
     @ObservationIgnored private var routerBursts: [PingStats] = []
     @ObservationIgnored private var internetBursts: [PingStats] = []
+    @ObservationIgnored private var speedTask: Task<Void, Never>?
     /// Bumped when the connection changes, so a check already running can't report on the old one.
     @ObservationIgnored private var pathGeneration = 0
 
@@ -300,7 +337,10 @@ final class LiveDiagnosticsMonitor {
             Task { @MainActor in await self?.sampleRadio() }
         }
         relay.start()
-        defer { relay.stop() }
+        defer {
+            relay.stop()
+            speedTask?.cancel()
+        }
 
         nearby = await Task.detached { WiFiRadio.cachedNearby() }.value
         await withTaskGroup(of: Void.self) { group in
@@ -421,12 +461,21 @@ final class LiveDiagnosticsMonitor {
         }
     }
 
-    func testSpeed() async {
+    /// Stops with the monitor, so closing the window doesn't leave a large transfer running.
+    func startSpeedTest() {
         guard speed != .running else { return }
         speed = .running
+        speedTask = Task { await testSpeed() }
+    }
+
+    private func testSpeed() async {
         let interface = await Task.detached { CWWiFiClient.shared().interface()?.interfaceName }.value
             ?? Constants.defaultWiFiDevice
         let output = await PathProbe.tool("/usr/bin/networkQuality", ["-I", interface, "-c"], timeout: 60)
+        guard !Task.isCancelled else {
+            speed = .idle
+            return
+        }
         if let output, let result = try? JSONDecoder().decode(SpeedResult.self, from: Data(output.utf8)) {
             speed = .finished(result)
         } else {

@@ -45,6 +45,9 @@ struct WiFiCheckApp: App {
                     NotificationCenter.default.post(name: .showRemoveHelperSheet, object: nil)
                 }
             }
+            CommandGroup(before: .windowList) {
+                OpenLiveDiagnosticsButton()
+            }
             CommandGroup(replacing: .help) {
                 Button("WiFi/Check Help") {
                     NSWorkspace.shared.open(Constants.helpURL)
@@ -53,13 +56,23 @@ struct WiFiCheckApp: App {
             }
         }
 
-        // Listed in the Window menu. Checks start when it opens, so never open it automatically.
+        // Checks start when it opens, so never open it automatically. The app adds its own Window
+        // menu item because the automatic one ignored the scene's keyboard shortcut.
         Window("Live Diagnostics", id: LiveDiagnosticsView.windowID) {
             LiveDiagnosticsView()
         }
-        .keyboardShortcut("d", modifiers: [.command, .shift])
+        .commandsRemoved()
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
+    }
+}
+
+private struct OpenLiveDiagnosticsButton: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Live Diagnostics") { openWindow(id: LiveDiagnosticsView.windowID) }
+            .keyboardShortcut("d", modifiers: [.command, .shift])
     }
 }
 

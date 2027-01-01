@@ -978,6 +978,7 @@ struct WiFiDetailPane: View {
                     Button("Set Up History…") {
                         NotificationCenter.default.post(name: .showSetupSheet, object: nil)
                     }
+                    .buttonStyle(WiFiButtonStyle())
                 } else {
                     LazyVGrid(
                         columns: [GridItem(.flexible()), GridItem(.flexible())],

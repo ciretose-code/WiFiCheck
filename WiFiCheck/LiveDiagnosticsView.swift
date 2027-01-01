@@ -37,7 +37,7 @@ struct LiveDiagnosticsView: View {
                     ReadingsGrid(radio: radio)
                     SignalCard(samples: monitor.samples)
                     DelayCard(path: monitor.path, internetChecks: $internetChecks)
-                    SpeedCard(state: monitor.speed) { Task { await monitor.testSpeed() } }
+                    SpeedCard(state: monitor.speed) { monitor.startSpeedTest() }
                     ChannelCard(report: monitor.congestion, scanning: monitor.scanning, error: monitor.scanError) {
                         Task { await monitor.scan() }
                     }

@@ -114,7 +114,26 @@ final class LiveDiagnosticsTests: XCTestCase {
         path.router = noReply
         let verdict = Verdict.evaluate(radio: radio(), path: path)
         XCTAssertEqual(verdict.level, .good)
+        XCTAssertEqual(verdict.title, "You're online")
         XCTAssertNil(verdict.steps[.router])
+    }
+
+    func testUncheckedRouterIsNotReportedAsWorking() {
+        var path = healthy
+        path.router = nil
+        let verdict = Verdict.evaluate(radio: radio(), path: path)
+        XCTAssertEqual(verdict.title, "You're online")
+        XCTAssertNil(verdict.steps[.router])
+        XCTAssertEqual(Verdict.evaluate(radio: radio(), path: PathResults()).level, .unknown)
+    }
+
+    func testCancelingStopsARunningTool() async {
+        let start = Date()
+        let task = Task { await PathProbe.tool("/bin/sleep", ["20"], timeout: 30) }
+        try? await Task.sleep(for: .milliseconds(300))
+        task.cancel()
+        _ = await task.value
+        XCTAssertLessThan(Date().timeIntervalSince(start), 5)
     }
 
     func testSlowWiFiVersusSlowInternet() {
