@@ -440,6 +440,20 @@ code {
     color: var(--ink-soft);
 }
 
+.faq ol {
+    margin: 0 0 0.75rem;
+    padding-left: 1.4rem;
+    color: var(--ink-soft);
+}
+
+.faq li + li {
+    margin-top: 0.25rem;
+}
+
+.faq strong {
+    color: var(--ink);
+}
+
 .faq p:last-child {
     margin-bottom: 0;
 }
