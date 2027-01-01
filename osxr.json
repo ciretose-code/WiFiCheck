@@ -3,6 +3,7 @@
   "project": "WiFiCheck.xcodeproj",
   "appName": "WiFiCheck",
   "releaseTitle": "WiFi/Check",
+  "releaseTitleVersion": "tag",
   "dmgName": "WiFi-Check",
   "notaryProfile": "osxr-notary",
   "versionSource": "plist",
