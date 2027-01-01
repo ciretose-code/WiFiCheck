@@ -58,8 +58,10 @@ a:focus-visible,
     outline-offset: 3px;
 }
 
+/* Bold, because a regular-weight slash is too thin to look purple in body text. */
 .slash {
     color: var(--accent);
+    font-weight: 800;
 }
 
 code {
@@ -217,6 +219,18 @@ code {
     color: #fff;
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(102, 51, 153, 0.28);
+}
+
+/* For labels that include the WiFi/Check name, so its slash can be purple. */
+.btn-name,
+.btn-name:hover {
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--accent);
+}
+
+.btn-name:hover {
+    background: var(--accent-dim);
 }
 
 .btn-secondary {
