@@ -7,6 +7,8 @@
 
 A macOS app that checks the Wi-Fi you're using now and shows detailed information about the networks your Mac has connected to.
 
+> **New in 2.0, coming soon:** Live Diagnostics and launching without setup. The latest download is still 1.1, so build from source to try them now.
+
 Live Diagnostics works as soon as you open the app. Wi-Fi history is optional and needs extra access, because it comes from a file macOS protects.
 
 **Requires macOS 26 or later.**
