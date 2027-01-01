@@ -413,7 +413,27 @@ struct NearbyAP: Equatable {
     var rssi: Int
 }
 
+/// How much nearby networks could interfere with a channel.
+enum CongestionLevel: String {
+    case clear = "Clear", light = "Light", busy = "Busy", crowded = "Crowded"
+
+    static let busyLoad = 30
+    static let crowdedLoad = 60
+
+    init(load: Int) {
+        switch load {
+        case ..<1: self = .clear
+        case ..<Self.busyLoad: self = .light
+        case ..<Self.crowdedLoad: self = .busy
+        default: self = .crowded
+        }
+    }
+}
+
 struct ChannelUsage: Equatable, Identifiable {
+    /// Load that fills the bar. Fixed, so bars compare across channels and scans.
+    static let fullBarLoad = 90
+
     var band: WiFiBand
     var channel: Int
     var widthMHz: Int
@@ -422,6 +442,11 @@ struct ChannelUsage: Equatable, Identifiable {
     var load = 0
 
     var id: String { "\(band.rawValue)-\(channel)-\(widthMHz)" }
+
+    var level: CongestionLevel { CongestionLevel(load: load) }
+
+    /// How much of the bar to fill, from 0 to 1.
+    var barFraction: Double { min(Double(max(load, 0)) / Double(Self.fullBarLoad), 1) }
 
     /// Routers must give way to radar on these channels, so they can switch without warning.
     var isDFS: Bool { band == .ghz5 && (52...144).contains(channel) }
@@ -454,8 +479,6 @@ struct CongestionReport: Equatable {
     /// Set only when switching would clearly help.
     var suggestion: ChannelUsage?
 
-    private static let busyEnoughToMove = 30
-
     /// - Parameter supported: Channels this Mac may use in this region, or nil if unknown.
     static func analyze(radio: RadioSample, nearby: [NearbyAP], supported: Set<Int>? = nil) -> CongestionReport? {
         guard radio.isConnected, let channel = radio.channel, let band = radio.band else { return nil }
@@ -478,7 +501,7 @@ struct CongestionReport: Equatable {
             .sorted { ($0.load, $0.isDFS ? 1 : 0, $0.channel) < ($1.load, $1.isDFS ? 1 : 0, $1.channel) }
 
         var suggestion: ChannelUsage?
-        if current.load >= busyEnoughToMove, let best = alternatives.first, Double(best.load) < Double(current.load) * 0.6 {
+        if current.load >= CongestionLevel.busyLoad, let best = alternatives.first, Double(best.load) < Double(current.load) * 0.6 {
             suggestion = best
         }
         return CongestionReport(current: current, alternatives: alternatives, suggestion: suggestion)
